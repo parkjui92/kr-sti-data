@@ -11,6 +11,8 @@ python3 sti.py verify
 python3 sti.py export --source kosis --tbl DT_KBA0010 --out rnd_by_sector.csv
 ```
 
+[나노·소재기술개발 예산 대조](docs/budget-record.md) · 두 표에 적힌 값이 같아도 단위가 충돌하면 환산액을 보류하는 사례입니다.
+
 ## 언제 쓰면 좋은가 · 강점
 
 | 업무 | 이 도구로 하는 일 | 결과를 읽을 때 주의 |
