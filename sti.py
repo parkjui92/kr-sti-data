@@ -521,8 +521,14 @@ def main(argv=None):
     n.add_parser("tables").set_defaults(fn=nabo_tables)
     p = n.add_parser("fetch"); p.add_argument("--tbl"); p.add_argument("--all", action="store_true"); p.set_defaults(fn=nabo_fetch)
 
-    t = sub.add_parser("ntis", help="NTIS OpenAPI(승인 전)").add_subparsers(dest="sub", required=True)
+    t = sub.add_parser("ntis", help="NTIS 로컬 CSV 대조 및 API 상태").add_subparsers(dest="sub", required=True)
     t.add_parser("status").set_defaults(fn=ntis_status)
+    from ntis_csv import cli
+    p = t.add_parser("match", help="내려받은 UTF-8 과제 CSV에서 연도와 NRF 번호 대조")
+    p.add_argument("csv")
+    p.add_argument("--year", type=int, required=True)
+    p.add_argument("--grant", required=True)
+    p.set_defaults(fn=cli)
 
     p = sub.add_parser("verify"); p.add_argument("--source", choices=["kosis", "nabo"]); p.set_defaults(fn=verify)
     p = sub.add_parser("export"); p.add_argument("--source", choices=["kosis", "nabo"], required=True); p.add_argument("--tbl", required=True)

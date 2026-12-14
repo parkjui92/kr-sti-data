@@ -1,6 +1,6 @@
 # kr-sti-data — 한국 과학기술·R&D 통계 수집기
 
-KOSIS(연구개발활동조사·국가연구개발사업통계)와 NABOSTATS(국회예산정책처)를 **한 CLI**로 받아 로컬 SQLite에 쌓고, 행·셀 건수를 대조(`verify`)한 뒤 CSV로 냅니다. **NTIS는 현재 신청·키 설정 상태 안내만 지원하며, 과제·성과 수집 어댑터는 아직 없습니다.** Python 3.10 이상과 표준 라이브러리만 사용하며, API 키는 각자 준비합니다.
+KOSIS(연구개발활동조사·국가연구개발사업통계)와 NABOSTATS(국회예산정책처)를 **한 CLI**로 받아 로컬 SQLite에 쌓고, 행·셀 건수를 대조(`verify`)한 뒤 CSV로 냅니다. **NTIS는 내려받은 과제 CSV를 대조합니다. OpenAPI 실시간 수집은 지원하지 않습니다.** Python 3.10 이상과 표준 라이브러리만 사용하며, API 키는 각자 준비합니다.
 
 ```bash
 python3 sti.py kosis search 연구개발활동조사          # 표 ID 찾기
@@ -12,6 +12,12 @@ python3 sti.py export --source kosis --tbl DT_KBA0010 --out rnd_by_sector.csv
 ```
 
 [나노·소재기술개발 예산 대조](docs/budget-record.md) · 두 표에 적힌 값이 같아도 단위가 충돌하면 환산액을 보류하는 사례입니다.
+
+## NTIS 파일로 과제번호 확인
+
+`python3 sti.py ntis match projects.csv --year 2018 --grant NRF-2017M3A7B8065394`
+
+UTF-8 과제 내보내기의 기준년도와 (기관)세부과제번호를 확인한다. [지원하는 열 이름](ntis_csv.py) 두 종류를 구분한다. 일치한 부처·사업명·과제고유번호 조합이 하나일 때만 부처명과 사업명을 출력한다. 이름·소속·연구 내용·과제고유번호는 출력하지 않는다. 여러 조합은 ambiguous, 해당 파일에 없으면 not_in_export다. 전체 NTIS에서 검색한 결과로 해석하지 않는다. 출력은 로컬에서 보관하고 [논문 검토 도구](https://github.com/parkjui92/kr-grant-trace/blob/main/docs/nano-case.md)에 전달한다.
 
 ## 언제 쓰면 좋은가 · 강점
 
@@ -91,7 +97,7 @@ KOSIS 자료 API는 표마다 분류 수준(objL1~4)이 달라 호출 형식을 
 - `kosis fetch --all` 15표 전수 수집(최장 1975~2024), `verify` 최신 연도 재조회 15/15 일치, 셀 0인 연도 0
 - 상한 대비 55~100%는 결손이 아니라 과거 연도에 없던 분류(빈 셀을 KOSIS가 생략) — 그래서 "빈 연도"를 따로 센다
 - `nabo fetch --all` 5표(56·172·200·22·33행) 공식 총건수와 1:1 일치
-- NTIS는 활용신청 승인 뒤 실검증 예정
+- NTIS OpenAPI는 활용신청 승인 뒤 실검증 예정
 
 ## 한계
 
@@ -101,7 +107,7 @@ KOSIS 자료 API는 표마다 분류 수준(objL1~4)이 달라 호출 형식을 
 
 - KOSIS 통합검색 API는 상위 20건만 돌려주는 듯 — 좁게 검색
 - KOSIS 셀 수 상한은 문서에 없음 → 10년 단위 분할, 실패 시 1년 재시도
-- NTIS는 소속기관 확인 승인이라 개인이 바로 못 씀. 어댑터는 승인 뒤
+- NTIS OpenAPI는 소속기관 확인 승인이라 개인이 바로 못 씀. 어댑터는 승인 뒤
 - Parquet 출력 없음(의존성 0 유지). CSV를 받아 쓰세요
 
 ## R&D 정책평가 도구 묶음에서의 위치
